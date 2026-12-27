@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>孔序 · 洞洞板工作台</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <strong><i>⠿</i> 孔序</strong><span id="size"></span
+    ><button id="fresh">新建</button><button id="open">导入</button
+    ><input type="file" hidden id="file" accept=".json,.enet,.csv" /><button
+      id="save"
+    >
+      导出工程</button
+    ><button id="full">全屏</button>
+  </header>
+  <main>
+    <div id="stage">
+      <canvas
+        hidden
+        id="world"
+        style="width: 100%; height: 100%; touch-action: none; cursor: grab"
+      ></canvas>
+      <svg
+        id="board"
+        tabindex="0"
+        aria-label="洞洞板，方向键移动光标，回车选择"
+      ></svg>
+    </div>
+    <nav aria-label="预览与编辑">
+      <div class="tools">
+        <button id="face">元件面</button><button id="back">焊接面</button
+        ><button id="undo">撤销</button><button id="opt">优化布局</button
+        ><button class="primary" id="run">自动布线</button>
+      </div>
+      <div class="controls">
+        <button id="minus" aria-label="缩小">−</button
+        ><button id="fit" title="复位视角">复位</button
+        ><button id="plus" aria-label="放大">＋</button
+        ><button id="model" class="primary">3D</button
+        ><button id="turn">转向</button><button id="down">面板 ↓</button>
+      </div>
+    </nav>
+    <div class="notice">
+      <span id="coord"></span><span id="status" role="status"></span>
+    </div>
+  </main>
+  <aside>
+    <button id="up">↑ 返回板面</button>
+    <div id="tabs"></div>
+    <div id="panel"></div>
+  </aside>
+  <dialog id="dlg">
+    <form id="form">
+      <h2>添加封装</h2>
+      <label>位号<input id="ref" required maxlength="30" /></label
+      ><label>名称<input id="name" required /></label
+      ><label
+        >封装<select id="kind">
+          <option>DIP</option>
+          <option>单排针</option>
+          <option>双脚</option>
+          <option>自定义</option>
+        </select></label
+      ><label
+        >脚数<input
+          id="count"
+          type="number"
+          value="40"
+          min="1"
+          max="100" /></label
+      ><label
+        >排距 / 双脚间距（孔）<input
+          type="number"
+          id="pitch"
+          value="6"
+          min="1"
+          max="100" /></label
+      ><label
+        >自定义脚位（按脚号顺序，单位：孔）<input
+          id="custom"
+          value="0,0 2,0 0,3 2,3"
+      /></label>
+      <p id="err"></p>
+      <button type="button" id="cancel">取消</button>
+      <button class="primary">放入板上</button>
+    </form>
+  </dialog>
+  <script src="layout.js"></script>
+  <script src="route.js"></script>
+  <script src="import.js"></script>
+  <script src="finish.js"></script>
+  <script src="top.js"></script>
+  <dialog id="settings">
+    <h2>板材与焊接</h2>
+    <label>板材类型<select id="material"></select></label>
+    <label>走线许可<select id="permit"></select></label>
+    <label>布线偏好<select id="priority"></select></label>
+    <label
+      ><input style="width: auto" type="checkbox" id="tin" />
+      相邻孔允许锡桥</label
+    >
+    <p>
+      易焊：优先相邻孔，限制单孔接线和长裸线。仅在背面交叉密集时考虑换面。少飞线允许最长
+      8 格直桥；短线按端点距离计算。
+    </p>
+    <p>
+      金属化孔换面前先测上下焊盘通断。锡桥只跨一格，焊盘间隙大时用剪下的元件脚搭桥，不堆锡。
+    </p>
+    <button id="settingsClose">取消</button
+    ><button id="applyRules" class="primary">保存设置</button>
+  </dialog>
+  <script src="craft.js"></script>
+  <script src="app.js"></script>
+  <script src="three.js"></script>
+  <script src="touch.js"></script>
+  <script src="model.js"></script>
+</html>

@@ -1,0 +1,45 @@
+'use strict';
+const assert = require('node:assert/strict');
+require('./layout.js');
+const part = (id, x, y, extra) => ({id, x, y, pins:[[0,0]], nets:['S'], ...extra});
+const board = (...parts) => ({w:12, h:8, parts, manual:[]});
+const chip = part('U1', 1, 1, {pins:[[0,0],[0,3],[3,3],[3,0]], nets:['S','','','']});
+assert.match(checkLayout(board(chip, part('R', 2, 2))), /重叠/);
+assert.match(checkLayout(board({...chip, y:5})), /边界/);
+assert.match(checkLayout(board(part('R', null, null))), /未放置/);
+assert.match(checkLayout(board(chip, chip)), /重复/);
+assert.match(checkLayout(board({...chip, pins:[[0,0],[0,0]]})), /重叠/);
+assert.equal(checkLayout(board(chip, part('R', 5, 4))), '');
+
+const fail = board(part('A', null, null), part('B', null, null));
+fail.w = fail.h = 1;
+const original = structuredClone(fail);
+assert.throws(() => placeParts(fail), /空位/);
+assert.deepEqual(fail, original);
+fail.w = 2;
+placeParts(fail);
+assert.equal(checkLayout(fail), '');
+
+const g = board(part('A', 0, 0, {locked:true}), part('B', 10, 6, {group:'g'}), part('C', 11, 4, {group:'g'}));
+optimizeLayout(g);
+const [a, b, c] = g.parts;
+assert.deepEqual([a.x, a.y], [0, 0]);
+assert.deepEqual([c.x-b.x, c.y-b.y], [1, -2]);
+assert.equal(Math.max(b.x,c.x) + Math.max(b.y,c.y), 3);
+assert.equal(checkLayout(g), '');
+b.locked = true;
+b.x += 4; c.x += 4;
+const before = structuredClone(g);
+optimizeLayout(g);
+assert.deepEqual(g, before);
+g.manual.push({});
+assert.throws(() => optimizeLayout(g), /手工/);
+
+const sample = board(chip, ...Array.from({length:20}, (_, i) => part('R'+i, null, null, {pins:[[0,0],[2,0]], nets:['S', '']})));
+const saved = structuredClone(chip);
+placeParts(sample);
+assert.deepEqual(chip, saved);
+assert.equal(checkLayout(sample), '');
+optimizeLayout(sample);
+assert.equal(checkLayout(sample), '');
+console.log('layout: OK');
