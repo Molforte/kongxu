@@ -1154,7 +1154,9 @@ function topPlan(board, propose = true) {
   });
   return plans;
 }
-function routeLabel(w) {
+function check31(w){const p=b.parts.find(p=>p.id==='SK1'&&p.label==='STC89C52RC');if(!p)return false;const pin=p.pins[p.pinNumbers?.indexOf('31')];return !!pin&&w.points.some(([x,y])=>x===p.x+pin[0]&&y===p.y+pin[1])}
+function routeLabel(w){return (check31(w)?'⚠ 31脚仅 EA 版接 +5V；P4.6 版勿接，未确认先断开。':'')+rawRouteLabel(w)}
+function rawRouteLabel(w) {
   if(w.via)return `${loc(w.points[0])} → 背面接 ${loc(w.top[0])} → 正面绝缘 ${w.top.map(loc).join(' → ')} → 背面接 ${loc(w.points[1])}（换面孔两面焊）`;
   return w.top
     ? `${loc(w.points[0])} → 穿前 ${w.top.map(loc).join(" → ")} 穿回 → ${loc(w.points[1])}`
@@ -4487,7 +4489,7 @@ function render() {
         .join("");
   }
   const candidates = shortBridges(b);
-  $("panel").innerHTML =
+  $("panel").innerHTML = (b.parts.some(p=>p.id==='SK1'&&p.label==='STC89C52RC')?`<details style="padding:9px;color:#733814;background:#fff2cf;border-radius:12px"><summary style="cursor:pointer">上电前：31 脚仅 EA 版接 +5V</summary>若为 P4.6 或版本不明，先断开 31 脚到 +5V 的线，查明后再上电。Q1/2/3/6 按 E、B、C 核对，不按图纸脚号插管。共阳位选经 220Ω 接公共阳极，不接地；蜂鸣器负端接地。数码管公共脚与段序需实测。</details>`:'')+
     btn(
       "settingsOpen",
       `${boards[policy(b).board]} · ${goals[policy(b).goal]} ⚙`,
@@ -5935,7 +5937,7 @@ document.addEventListener("click", (e) => {
 </script>
 <script>
 const showLine=i=>{step=i;net=wires()[i].net;focused=null;flip=true;tab=2;render();lineNote()};
-function lineNote(){if(step<0)return;const w=wires()[step];msg(`${step+1}/78 · ${w.net} · ${wireType(w)} · ${routeLabel(w)}`);const a=document.querySelector('aside'),item=a.querySelector('[data-a=wire'+step+']');if(item)a.scrollTop+=item.getBoundingClientRect().top-a.getBoundingClientRect().top-a.clientHeight*.4}
+function lineNote(){if(step<0)return;const w=wires()[step];msg(check31(w)?'06 · 31脚仅 EA 版接 +5V，未确认先断开': `${step+1}/78 · ${w.net} · ${wireType(w)} · ${routeLabel(w)}`);const a=document.querySelector('aside'),item=a.querySelector('[data-a=wire'+step+']');if(item)a.scrollTop+=item.getBoundingClientRect().top-a.getBoundingClientRect().top-a.clientHeight*.4}
 actions.prevw=()=>showLine(Math.max(0,step-1));actions.nextw=()=>showLine(Math.min(77,step+1));actions.overview=()=>{actions.all();msg('原板 66×45 · 正面列-行 · 背面左右镜像')};actions.showlist=()=>{tab=2;render();if(mobile())actions.down();else document.querySelector('aside').scrollTop=0};
 document.addEventListener('click',e=>{if(e.target.closest('[data-a^=wire]'))lineNote()});document.addEventListener('keydown',e=>{if(e.key==='PageDown'||e.key==='PageUp'){e.preventDefault();e.key==='PageDown'?actions.nextw():actions.prevw()}});
 </script></html>

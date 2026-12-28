@@ -1151,7 +1151,9 @@ function topPlan(board, propose = true) {
   });
   return plans;
 }
-function routeLabel(w) {
+function check31(w){const p=b.parts.find(p=>p.id==='SK1'&&p.label==='STC89C52RC');if(!p)return false;const pin=p.pins[p.pinNumbers?.indexOf('31')];return !!pin&&w.points.some(([x,y])=>x===p.x+pin[0]&&y===p.y+pin[1])}
+function routeLabel(w){return (check31(w)?'⚠ 31脚仅 EA 版接 +5V；P4.6 版勿接，未确认先断开。此试排 31 脚为中转点，若不用 EA，拆除两条线并将 23-20 与 33-29 直接相连。':'')+rawRouteLabel(w)}
+function rawRouteLabel(w) {
   if(w.via)return `${loc(w.points[0])} → 背面接 ${loc(w.top[0])} → 正面绝缘 ${w.top.map(loc).join(' → ')} → 背面接 ${loc(w.points[1])}（换面孔两面焊）`;
   return w.top
     ? `${loc(w.points[0])} → 穿前 ${w.top.map(loc).join(" → ")} 穿回 → ${loc(w.points[1])}`
@@ -4490,7 +4492,7 @@ function render() {
         .join("");
   }
   const candidates = shortBridges(b);
-  $("panel").innerHTML =
+  $("panel").innerHTML = (b.parts.some(p=>p.id==='SK1'&&p.label==='STC89C52RC')?`<details style="padding:9px;color:#733814;background:#fff2cf;border-radius:12px"><summary style="cursor:pointer">上电前：31 脚仅 EA 版接 +5V</summary>若为 P4.6 或版本不明，先断开 31 脚到 +5V 的线，查明后再上电。Q1/2/3/6 按 E、B、C 核对，不按图纸脚号插管。共阳位选经 220Ω 接公共阳极，不接地；蜂鸣器负端接地。数码管公共脚与段序需实测。</details>`:'')+
     btn(
       "settingsOpen",
       `${boards[policy(b).board]} · ${goals[policy(b).goal]} ⚙`,
